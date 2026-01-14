@@ -2,12 +2,13 @@ import tensorflow as tf
 from pathlib import Path
 from cnnClassifier.entity.config_entity import EvaluationConfig
 from cnnClassifier.utils.common import save_json
+from cnnClassifier import logger
 import mlflow
 import mlflow.keras
 from urllib.parse import urlparse
 
 import dagshub
-dagshub.init(repo_owner='bappymalik4161', repo_name='MLOPs-Production-Ready-Deep-Learning-Project', mlflow=True)
+dagshub.init(repo_owner='haqinzmamul12', repo_name='MLOPs-Production-Ready-Deep-Learning-Project', mlflow=True)
 
 
 class Evaluation:
@@ -59,7 +60,11 @@ class Evaluation:
 
     def log_into_mlflow(self):
         mlflow.set_registry_uri(self.config.mlflow_uri)
-        tracking_url_type_store = urlparse(mlflow.get_tracking_uri()).scheme
+        # print/log mlflow tracking and registry URIs so user can open the UI
+        tracking_uri = mlflow.get_tracking_uri()
+        logger.info(f"MLflow tracking URI: {tracking_uri}")
+        logger.info(f"MLflow registry URI: {self.config.mlflow_uri}")
+        tracking_url_type_store = urlparse(tracking_uri).scheme
         
         with mlflow.start_run():
             mlflow.log_params(self.config.all_params)
